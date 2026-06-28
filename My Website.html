@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantEdge Estimating | Precision Quantity Takeoff & Cost Estimation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --night:#080C14;
+  --deep:#0E1620;
+  --navy:#142033;
+  --panel:#1A2940;
+  --border:#1F3050;
+  --gold:#C89B3C;
+  --gold2:#E8B84B;
+  --sky:#4A9EFF;
+  --fog:#6B8BA4;
+  --mist:#8FA8BE;
+  --white:#FFFFFF;
+  --serif:'Playfair Display',serif;
+  --sans:'DM Sans',sans-serif;
+  --mono:'Space Mono',monospace;
+  --r:6px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--night);color:var(--white);overflow-x:hidden;line-height:1.6}
+
+/* ───── SCROLLBAR ───── */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--night)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:2px}
+
+/* ───── NAV ───── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 6vw;height:76px;
+  background:rgba(8,12,20,0.88);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(200,155,60,0.15);
+  transition:background 0.3s;
+}
+.nav-logo{display:flex;align-items:center;gap:13px;text-decoration:none}
+.logo-hex{
+  width:44px;height:44px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  clip-path:polygon(25% 0%,75% 0%,100% 50%,75% 100%,25% 100%,0% 50%);
+  display:grid;place-items:center;flex-shrink:0
+}
+.logo-hex span{font-family:var(--serif);font-weight:900;font-size:15px;color:var(--night);letter-spacing:-0.5px}
+.logo-words{line-height:1.1}
+.logo-name{font-family:var(--serif);font-weight:800;font-size:18px;color:var(--white);letter-spacing:0.3px}
+.logo-tag{font-family:var(--mono);font-size:8px;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;margin-top:2px;display:block}
+nav ul{list-style:none;display:flex;gap:32px;align-items:center}
+nav ul a{color:var(--fog);text-decoration:none;font-size:13px;font-weight:500;letter-spacing:0.3px;transition:color 0.2s}
+nav ul a:hover{color:var(--white)}
+.ncta{
+  background:linear-gradient(135deg,var(--gold),var(--gold2)) !important;
+  color:var(--night) !important;font-weight:600 !important;
+  padding:9px 24px;border-radius:4px;transition:opacity 0.2s !important;
+}
+.ncta:hover{opacity:0.85;color:var(--night) !important}
+
+/* ───── HERO ───── */
+.hero{
+  min-height:100vh;display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:120px 6vw 80px;
+  position:relative;overflow:hidden;gap:60px;
+}
+.hero-canvas{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 70% 40%,rgba(74,158,255,0.07) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 60% at 10% 80%,rgba(200,155,60,0.08) 0%,transparent 60%),
+    linear-gradient(180deg,var(--night) 0%,var(--deep) 100%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 0%,transparent 100%);
+}
+.hero-left{position:relative;z-index:2}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:10px;letter-spacing:2.5px;
+  color:var(--gold);text-transform:uppercase;
+  padding:7px 14px;border:1px solid rgba(200,155,60,0.3);
+  border-radius:2px;margin-bottom:32px;
+  background:rgba(200,155,60,0.05);
+}
+.hero-kicker::before{content:'';width:6px;height:6px;background:var(--gold);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+h1.hero-title{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(44px,5.5vw,80px);
+  line-height:1.0;letter-spacing:-2px;margin-bottom:28px;
+}
+h1.hero-title .gold-line{
+  background:linear-gradient(90deg,var(--gold),var(--gold2),var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;display:block;
+}
+.hero-sub{font-size:16px;color:var(--mist);font-weight:300;line-height:1.75;max-width:460px;margin-bottom:44px}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:56px}
+.btn-gold{
+  display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--night);font-weight:700;font-size:15px;
+  padding:14px 32px;border-radius:4px;text-decoration:none;
+  transition:transform 0.2s,box-shadow 0.2s;
+  box-shadow:0 4px 24px rgba(200,155,60,0.25);
+  font-family:var(--sans);
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(200,155,60,0.35)}
+.btn-outline{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--white);font-size:14px;font-weight:500;
+  text-decoration:none;padding:14px 24px;
+  border:1px solid var(--border);border-radius:4px;
+  transition:border-color 0.2s,color 0.2s;
+}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold)}
+.hero-micro{display:flex;gap:32px;flex-wrap:wrap}
+.micro-item{display:flex;align-items:center;gap:10px}
+.micro-num{font-family:var(--serif);font-weight:900;font-size:28px;color:var(--white);letter-spacing:-1px}
+.micro-unit{font-family:var(--mono);font-size:11px;color:var(--gold);display:block}
+.micro-label{font-size:12px;color:var(--fog);line-height:1.3}
+.micro-div{width:1px;height:40px;background:var(--border)}
+
+/* hero right — stacked screens */
+.hero-right{position:relative;z-index:2;display:flex;flex-direction:column;gap:16px}
+.screen-card{
+  border-radius:10px;overflow:hidden;
+  border:1px solid var(--border);
+  background:var(--navy);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  position:relative;
+}
+.screen-bar{
+  height:32px;background:var(--panel);
+  display:flex;align-items:center;padding:0 14px;gap:7px;
+  border-bottom:1px solid var(--border);
+}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot-r{background:#FF5F57}.dot-y{background:#FEBC2E}.dot-g{background:#28C840}
+.screen-bar-title{
+  font-family:var(--mono);font-size:9px;color:var(--fog);
+  letter-spacing:1px;margin-left:auto;margin-right:auto;
+}
+.screen-img{width:100%;display:block;object-fit:cover;aspect-ratio:16/9}
+.screen-badge{
+  position:absolute;bottom:12px;right:12px;
+  background:rgba(8,12,20,0.85);backdrop-filter:blur(8px);
+  border:1px solid rgba(200,155,60,0.3);
+  padding:5px 12px;border-radius:3px;
+  font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;
+}
+.screen-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ───── MARQUEE ───── */
+.marquee-wrap{
+  background:var(--panel);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  overflow:hidden;padding:18px 0;
+}
+.marquee-track{
+  display:flex;gap:0;width:max-content;
+  animation:marquee 28s linear infinite;
+}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee-item{
+  display:flex;align-items:center;gap:14px;padding:0 40px;
+  border-right:1px solid var(--border);
+  font-family:var(--mono);font-size:11px;color:var(--fog);letter-spacing:1px;
+  white-space:nowrap;
+}
+.marquee-item .dot-gold{width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+/* ───── COMMON ───── */
+.sec{padding:100px 6vw}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:9px;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:18px;
+}
+.sec-tag::before{content:'';width:28px;height:1px;background:var(--gold)}
+h2.sec-h{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(34px,4vw,58px);line-height:1.0;
+  letter-spacing:-1.5px;margin-bottom:18px;
+}
+.sec-lead{font-size:16px;color:var(--mist);font-weight:300;max-width:560px;line-height:1.75;margin-bottom:60px}
+
+/* ───── TOOLS SHOWCASE ───── */
+.tools-showcase{background:var(--deep)}
+.tools-tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:48px;width:fit-content}
+.tab-btn{
+  padding:12px 28px;font-family:var(--mono);font-size:11px;
+  letter-spacing:1.5px;text-transform:uppercase;
+  background:transparent;color:var(--fog);border:none;cursor:pointer;
+  transition:all 0.2s;border-right:1px solid var(--border);
+}
+.tab-btn:last-child{border-right:none}
+.tab-btn.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--night);font-weight:700}
+.tool-panel{display:none}
+.tool-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.tool-visual{position:relative}
+.tool-main-img{
+  width:100%;border-radius:10px;border:1px solid var(--border);
+  display:block;object-fit:cover;
+  box-shadow:0 24px 60px rgba(0,0,0,0.5);
+  background:var(--navy);aspect-ratio:16/9;
+}
+.tool-vid-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;cursor:pointer;
+}
+.play-btn{
+  width:68px;height:68px;border-radius:50%;
+  background:rgba(200,155,60,0.9);
+  display:grid;place-items:center;
+  box-shadow:0 0 0 12px rgba(200,155,60,0.15);
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.play-btn:hover{transform:scale(1.08);box-shadow:0 0 0 20px rgba(200,155,60,0.1)}
+.play-btn svg{width:26px;height:26px;margin-left:4px;fill:var(--night)}
+.tool-thumb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.thumb{
+  border-radius:6px;overflow:hidden;border:1px solid var(--border);
+  cursor:pointer;position:relative;
+  transition:border-color 0.2s;
+}
+.thumb:hover{border-color:var(--gold)}
+.thumb img{width:100%;display:block;object-fit:cover;aspect-ratio:16/9;background:var(--navy)}
+.thumb-label{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(8,12,20,0.82);backdrop-filter:blur(4px);
+  font-family:var(--mono);font-size:9px;color:var(--gold);
+  letter-spacing:1px;text-transform:uppercase;padding:5px 8px;
+}
+.tool-info{padding-top:12px}
+.tool-brand{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(28px,3vw,42px);letter-spacing:-1px;margin-bottom:8px;
+}
+.tool-brand.ps{background:linear-gradient(90deg,#4CAF50,#2E7D32);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tool-brand.bb{background:linear-gradient(90deg,#E84040,#B71C1C);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tool-brand.xl{background:linear-gradient(90deg,#217346,#1A5C38);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tool-badge-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tbadge{
+  font-family:var(--mono);font-size:9px;letter-spacing:1.5px;
+  color:var(--fog);border:1px solid var(--border);
+  padding:4px 10px;border-radius:3px;text-transform:uppercase;
+}
+.tool-desc{font-size:15px;color:var(--mist);line-height:1.75;margin-bottom:28px}
+.tool-feats{list-style:none}
+.tool-feats li{
+  padding:12px 0;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:12px;font-size:14px;color:var(--mist);
+}
+.tool-feats li:last-child{border-bottom:none}
+.feat-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:7px}
+
+/* ───── VIDEO SECTION ───── */
+.video-sec{background:var(--navy);padding:80px 6vw}
+.video-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.vid-card{
+  border-radius:10px;overflow:hidden;border:1px solid var(--border);
+  background:var(--panel);
+  transition:transform 0.25s,box-shadow 0.25s;cursor:pointer;
+}
+.vid-card:hover{transform:translateY(-4px);box-shadow:0 20px 48px rgba(0,0,0,0.4)}
+.vid-thumb{position:relative;aspect-ratio:16/9;background:var(--deep);overflow:hidden}
+.vid-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s}
+.vid-card:hover .vid-thumb img{transform:scale(1.04)}
+.vid-play-sm{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(8,12,20,0.4);
+}
+.play-sm{width:48px;height:48px;border-radius:50%;background:rgba(200,155,60,0.88);display:grid;place-items:center}
+.play-sm svg{width:18px;height:18px;margin-left:3px;fill:var(--night)}
+.vid-tag{
+  position:absolute;top:10px;left:10px;
+  background:rgba(8,12,20,0.75);backdrop-filter:blur(6px);
+  font-family:var(--mono);font-size:8px;color:var(--gold);
+  letter-spacing:1.5px;text-transform:uppercase;padding:4px 9px;border-radius:2px;
+}
+.vid-body{padding:20px}
+.vid-tool{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.vid-body h4{font-family:var(--serif);font-size:17px;font-weight:700;margin-bottom:8px;line-height:1.3}
+.vid-body p{font-size:13px;color:var(--fog);line-height:1.6}
+
+/* ───── SERVICES ───── */
+.services-sec{background:var(--night)}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--border)}
+.svc-card{
+  background:var(--deep);padding:40px 32px;
+  position:relative;overflow:hidden;
+  transition:background 0.25s;
+}
+.svc-card::before{
+  content:'';position:absolute;top:0;left:0;width:3px;height:0;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));
+  transition:height 0.35s;
+}
+.svc-card:hover{background:var(--navy)}
+.svc-card:hover::before{height:100%}
+.svc-num{font-family:var(--mono);font-size:10px;color:var(--border);letter-spacing:1px;margin-bottom:20px}
+.svc-icon-wrap{
+  width:52px;height:52px;border:1px solid var(--border);
+  display:grid;place-items:center;font-size:24px;margin-bottom:20px;
+  background:rgba(200,155,60,0.05);border-radius:4px;
+}
+.svc-card h3{font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-0.3px}
+.svc-card p{font-size:13px;color:var(--fog);line-height:1.7;margin-bottom:20px}
+.svc-tools-row{display:flex;gap:6px;flex-wrap:wrap}
+.stag{
+  font-family:var(--mono);font-size:8px;letter-spacing:1.5px;
+  color:var(--gold);border:1px solid rgba(200,155,60,0.25);
+  padding:3px 9px;border-radius:2px;text-transform:uppercase;
+}
+
+/* ───── PROCESS ───── */
+.process-sec{background:var(--deep)}
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.process-grid::after{
+  content:'';position:absolute;
+  top:52px;left:12%;right:12%;height:1px;
+  background:linear-gradient(90deg,var(--gold),var(--sky));
+}
+.proc-step{padding:0 24px 0;position:relative;z-index:1}
+.proc-num{
+  width:104px;height:104px;
+  background:var(--night);
+  border:2px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;
+  margin-bottom:28px;
+}
+.proc-num span{font-family:var(--serif);font-weight:900;font-size:30px;color:var(--gold);line-height:1}
+.proc-step h3{font-family:var(--serif);font-size:18px;font-weight:700;margin-bottom:10px}
+.proc-step p{font-size:13px;color:var(--fog);line-height:1.7}
+.proc-img{
+  width:100%;border-radius:6px;object-fit:cover;
+  aspect-ratio:4/3;margin-top:20px;border:1px solid var(--border);
+  background:var(--panel);display:block;
+}
+
+/* ───── GALLERY ───── */
+.gallery-sec{background:var(--night);padding:80px 6vw}
+.gallery-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr;
+  grid-template-rows:260px 260px;
+  gap:12px;
+}
+.gal-item{border-radius:8px;overflow:hidden;position:relative;cursor:pointer}
+.gal-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.4s}
+.gal-item:hover img{transform:scale(1.04)}
+.gal-item:first-child{grid-row:1/3}
+.gal-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(8,12,20,0.7) 0%,transparent 60%);
+  display:flex;align-items:flex-end;padding:16px;
+}
+.gal-label{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+
+/* ───── WHY + CEO ───── */
+.why-sec{background:var(--panel);display:grid;grid-template-columns:1fr 1fr;gap:0}
+.why-left{padding:100px 6vw;border-right:1px solid var(--border)}
+.why-right{padding:100px 6vw;background:var(--night)}
+.why-list{list-style:none;margin-top:8px}
+.why-item{display:flex;gap:16px;padding:24px 0;border-bottom:1px solid var(--border)}
+.why-item:first-child{border-top:1px solid var(--border)}
+.why-icon{
+  width:40px;height:40px;flex-shrink:0;
+  background:rgba(200,155,60,0.1);border:1px solid rgba(200,155,60,0.25);
+  border-radius:4px;display:grid;place-items:center;color:var(--gold);font-size:16px;
+  margin-top:2px;
+}
+.why-item h4{font-family:var(--serif);font-size:16px;font-weight:700;margin-bottom:6px}
+.why-item p{font-size:13px;color:var(--fog);line-height:1.6}
+.ceo-block{
+  border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;margin-bottom:32px;
+}
+.ceo-top{
+  position:relative;height:200px;overflow:hidden;
+  background:var(--navy);
+}
+.ceo-top img{width:100%;height:100%;object-fit:cover;opacity:0.7}
+.ceo-top-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,rgba(8,12,20,0.9) 0%,rgba(8,12,20,0.2) 100%);
+  display:flex;align-items:center;padding:32px;
+}
+.ceo-avatar-big{
+  width:80px;height:80px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border-radius:50%;display:grid;place-items:center;
+  font-family:var(--serif);font-weight:900;font-size:26px;color:var(--night);
+  border:3px solid rgba(255,255,255,0.2);margin-right:20px;
+}
+.ceo-name-block{}
+.ceo-name{font-family:var(--serif);font-weight:900;font-size:24px}
+.ceo-title{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-top:6px;display:block}
+.ceo-body{padding:28px 32px}
+.ceo-quote-text{
+  font-size:15px;font-style:italic;color:var(--mist);line-height:1.8;
+  border-left:2px solid var(--gold);padding-left:18px;margin-bottom:20px;
+}
+.coverage-box{
+  padding:28px;border:1px solid var(--border);border-radius:6px;
+  background:var(--panel);
+}
+.cov-title{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:14px}
+.cov-item{font-size:13px;color:var(--mist);padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.cov-item:last-child{border-bottom:none}
+
+/* ───── CONTACT ───── */
+.contact-sec{background:var(--deep)}
+.contact-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:80px;align-items:start}
+.contact-hero-img{
+  width:100%;border-radius:10px;object-fit:cover;
+  aspect-ratio:4/3;border:1px solid var(--border);
+  margin-bottom:32px;background:var(--panel);display:block;
+}
+.contact-detail{display:flex;gap:14px;margin-bottom:28px;align-items:flex-start}
+.c-icon{
+  width:44px;height:44px;flex-shrink:0;
+  border:1px solid var(--border);border-radius:4px;
+  display:grid;place-items:center;font-size:18px;
+  background:rgba(200,155,60,0.06);
+}
+.c-label{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.c-val{font-size:15px;color:var(--white);font-weight:500}
+.c-sub{font-size:12px;color:var(--fog);margin-top:2px}
+.form-box{background:var(--navy);border:1px solid var(--border);border-radius:10px;padding:44px}
+.form-box h3{font-family:var(--serif);font-size:28px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
+.form-box p{font-size:14px;color:var(--fog);margin-bottom:32px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fg{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.fg label{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--fog);text-transform:uppercase}
+.fg input,.fg select,.fg textarea{
+  background:var(--panel);border:1px solid var(--border);
+  color:var(--white);font-family:var(--sans);font-size:14px;
+  padding:13px 16px;border-radius:4px;outline:none;
+  transition:border-color 0.2s;resize:none;
+  -webkit-appearance:none;appearance:none;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold)}
+.fg select option{background:var(--panel);color:var(--white)}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--fog)}
+.fsub{
+  width:100%;padding:15px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--night);font-family:var(--serif);font-weight:800;font-size:16px;
+  border-radius:4px;letter-spacing:0.3px;
+  box-shadow:0 4px 20px rgba(200,155,60,0.3);
+  transition:transform 0.2s,box-shadow 0.2s;
+}
+.fsub:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,155,60,0.4)}
+
+/* ───── FOOTER ───── */
+footer{background:var(--night);border-top:1px solid var(--border);padding:60px 6vw 36px}
+.ft{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:48px;flex-wrap:wrap;gap:40px}
+.ft-brand p{font-size:13px;color:var(--fog);max-width:260px;line-height:1.7;margin-top:14px}
+.ft-links{display:flex;gap:60px;flex-wrap:wrap}
+.ft-col h4{font-family:var(--mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.ft-col ul{list-style:none}
+.ft-col ul li{margin-bottom:10px}
+.ft-col ul a{color:var(--fog);text-decoration:none;font-size:13px;transition:color 0.2s}
+.ft-col ul a:hover{color:var(--white)}
+.fb{display:flex;justify-content:space-between;align-items:center;padding-top:28px;border-top:1px solid var(--border);flex-wrap:wrap;gap:14px}
+.fb p{font-family:var(--mono);font-size:10px;color:var(--fog);letter-spacing:0.5px}
+.ft-tools{display:flex;gap:10px}
+.ft-tool-badge{
+  font-family:var(--mono);font-size:9px;letter-spacing:1px;
+  border:1px solid var(--border);color:var(--fog);
+  padding:4px 10px;border-radius:2px;text-transform:uppercase;
+}
+
+/* ───── MODAL ───── */
+.modal{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal.open{display:flex}
+.modal-inner{
+  background:var(--navy);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;max-width:900px;width:100%;
+  box-shadow:0 40px 80px rgba(0,0,0,0.6);
+}
+.modal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 24px;border-bottom:1px solid var(--border);
+}
+.modal-head h4{font-family:var(--serif);font-weight:700;font-size:18px}
+.modal-close{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--panel);border:1px solid var(--border);
+  cursor:pointer;display:grid;place-items:center;
+  font-size:18px;color:var(--fog);transition:color 0.2s;
+}
+.modal-close:hover{color:var(--white)}
+.modal-vid{position:relative;aspect-ratio:16/9;background:var(--deep)}
+.modal-vid iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
+
+/* ───── ANIMATIONS ───── */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity 0.65s ease,transform 0.65s ease}
+.fade-up.vis{opacity:1;transform:translateY(0)}
+.fade-up.d1{transition-delay:0.1s}.fade-up.d2{transition-delay:0.2s}.fade-up.d3{transition-delay:0.3s}
+
+/* ───── RESPONSIVE ───── */
+@media(max-width:1024px){
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:100px}
+  .hero-right{display:none}
+  .tool-panel.active{grid-template-columns:1fr}
+  .why-sec{grid-template-columns:1fr}
+  .why-right{border-top:1px solid var(--border)}
+  .contact-grid{grid-template-columns:1fr;gap:48px}
+  .svc-grid{grid-template-columns:1fr 1fr}
+  .video-grid{grid-template-columns:1fr 1fr}
+  .gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .gal-item:first-child{grid-row:auto}
+  .process-grid{grid-template-columns:1fr 1fr}
+  .process-grid::after{display:none}
+}
+@media(max-width:640px){
+  nav ul{display:none}
+  .svc-grid{grid-template-columns:1fr}
+  .video-grid{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:1fr}
+  .tools-tabs{flex-wrap:wrap}
+  .frow{grid-template-columns:1fr}
+  .process-grid{grid-template-columns:1fr}
+  .hero-micro{gap:16px}
+  .micro-div{display:none}
+  .ft{flex-direction:column}
+  .ft-links{gap:32px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-hex"><span>QE</span></div>
+    <div class="logo-words">
+      <div class="logo-name">QuantEdge</div>
+      <span class="logo-tag">Estimating</span>
+    </div>
+  </a>
+  <ul>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#contact" class="ncta">Get a Quote</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-canvas"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-left">
+    <div class="hero-kicker">🇸🇦 Saudi Arabia · GCC Region · Est. 2024</div>
+    <h1 class="hero-title">
+      Every Quantity.<br>
+      <span class="gold-line">Zero Error.</span>
+      Maximum Profit.
+    </h1>
+    <p class="hero-sub">QuantEdge delivers precision quantity takeoff and cost estimation for construction projects across Saudi Arabia and the GCC — using PlanSwift, Bluebeam, and Excel at the highest level.</p>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-gold">Request a Takeoff ↗</a>
+      <a href="#tools" class="btn-outline">See Our Tools →</a>
+    </div>
+    <div class="hero-micro">
+      <div class="micro-item">
+        <div>
+          <div class="micro-num">500<span style="color:var(--gold);font-size:20px">+</span></div>
+          <div class="micro-label">Projects<br>Estimated</div>
+        </div>
+      </div>
+      <div class="micro-div"></div>
+      <div class="micro-item">
+        <div>
+          <div class="micro-num">98<span style="color:var(--gold);font-size:20px">%</span></div>
+          <div class="micro-label">Accuracy<br>Rate</div>
+        </div>
+      </div>
+      <div class="micro-div"></div>
+      <div class="micro-item">
+        <div>
+          <div class="micro-num">72<span style="color:var(--gold);font-size:20px">hr</span></div>
+          <div class="micro-label">Standard<br>Turnaround</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="screen-card">
+      <div class="screen-bar">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="screen-bar-title">PlanSwift — Concrete Takeoff.psw</span>
+      </div>
+      <img class="screen-img" src="https://www.planswift.com/wp-content/uploads/planswift-screenshot.png" alt="PlanSwift Quantity Takeoff Software" onerror="this.style.background='#1A2940';this.style.minHeight='200px'">
+      <span class="screen-badge">● LIVE TAKEOFF</span>
+    </div>
+    <div class="screen-pair">
+      <div class="screen-card">
+        <div class="screen-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="screen-bar-title">Bluebeam Revu</span>
+        </div>
+        <img class="screen-img" src="https://www.bluebeam.com/wp-content/uploads/2021/03/bluebeam-revu-screenshot.jpg" alt="Bluebeam Revu PDF Markup" onerror="this.style.background='#1A2940';this.style.minHeight='120px'">
+        <span class="screen-badge">MARKUP</span>
+      </div>
+      <div class="screen-card">
+        <div class="screen-bar">
+          <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+          <span class="screen-bar-title">Cost Model.xlsx</span>
+        </div>
+        <img class="screen-img" src="https://i.imgur.com/xQvP7Cz.png" alt="Excel Cost Estimation" onerror="this.style.background='#142033';this.style.minHeight='120px'">
+        <span class="screen-badge">BoQ</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="dot-gold"></span>PlanSwift Digital Takeoff</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Bluebeam Revu Markup</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Excel Cost Modeling</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Bill of Quantities (BoQ)</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Saudi Arabia · UAE · Qatar</div>
+    <div class="marquee-item"><span class="dot-gold"></span>72-Hour Turnaround</div>
+    <div class="marquee-item"><span class="dot-gold"></span>98% Accuracy Guarantee</div>
+    <div class="marquee-item"><span class="dot-gold"></span>NRM · POMI · Custom Formats</div>
+    <div class="marquee-item"><span class="dot-gold"></span>CEO: Shahzad Khan</div>
+    <div class="marquee-item"><span class="dot-gold"></span>PlanSwift Digital Takeoff</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Bluebeam Revu Markup</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Excel Cost Modeling</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Bill of Quantities (BoQ)</div>
+    <div class="marquee-item"><span class="dot-gold"></span>Saudi Arabia · UAE · Qatar</div>
+    <div class="marquee-item"><span class="dot-gold"></span>72-Hour Turnaround</div>
+    <div class="marquee-item"><span class="dot-gold"></span>98% Accuracy Guarantee</div>
+    <div class="marquee-item"><span class="dot-gold"></span>NRM · POMI · Custom Formats</div>
+    <div class="marquee-item"><span class="dot-gold"></span>CEO: Shahzad Khan</div>
+  </div>
+</div>
+
+<!-- TOOLS SHOWCASE -->
+<section class="tools-showcase sec" id="tools">
+  <div class="sec-tag">Software Stack</div>
+  <h2 class="sec-h">Our Tools in Action</h2>
+  <p class="sec-lead">See exactly how we use PlanSwift, Bluebeam, and Excel to deliver takeoffs that are fast, accurate, and fully traceable.</p>
+  <div class="tools-tabs">
+    <button class="tab-btn active" onclick="switchTab('ps',this)">PlanSwift</button>
+    <button class="tab-btn" onclick="switchTab('bb',this)">Bluebeam</button>
+    <button class="tab-btn" onclick="switchTab('xl',this)">Excel</button>
+  </div>
+
+  <!-- PLANSWIFT -->
+  <div class="tool-panel active" id="tab-ps">
+    <div class="tool-visual">
+      <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.5)">
+        <img class="tool-main-img" src="https://www.planswift.com/wp-content/uploads/planswift-screenshot.png" alt="PlanSwift takeoff in action" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1A2940">
+        <div class="tool-vid-overlay" onclick="openModal('https://www.youtube.com/embed/9CRQOlE0s8E','PlanSwift Quantity Takeoff Demo')">
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <span class="screen-badge">▶ Watch Takeoff Demo</span>
+      </div>
+      <div class="tool-thumb-row">
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/aBFnSoVsHQY','PlanSwift Concrete Takeoff')">
+          <img src="https://img.youtube.com/vi/aBFnSoVsHQY/mqdefault.jpg" alt="Concrete takeoff PlanSwift">
+          <div class="thumb-label">▶ Concrete</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/xtpP6_b_Nw0','PlanSwift Steel Takeoff')">
+          <img src="https://img.youtube.com/vi/xtpP6_b_Nw0/mqdefault.jpg" alt="Steel takeoff PlanSwift">
+          <div class="thumb-label">▶ Steel / Rebar</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/zq4yV3hDWHQ','PlanSwift Roofing Takeoff')">
+          <img src="https://img.youtube.com/vi/zq4yV3hDWHQ/mqdefault.jpg" alt="Roofing takeoff">
+          <div class="thumb-label">▶ Roofing</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/Pl1CmUamig4','PlanSwift Flooring Takeoff')">
+          <img src="https://img.youtube.com/vi/Pl1CmUamig4/mqdefault.jpg" alt="Flooring takeoff">
+          <div class="thumb-label">▶ Flooring</div>
+        </div>
+      </div>
+    </div>
+    <div class="tool-info">
+      <div class="tool-brand ps">PlanSwift</div>
+      <div class="tool-badge-row">
+        <span class="tbadge">Digital Takeoff</span>
+        <span class="tbadge">On-Screen Measure</span>
+        <span class="tbadge">Multi-Trade</span>
+      </div>
+      <p class="tool-desc">PlanSwift is the construction industry's leading on-screen takeoff platform. We use it to extract quantities directly from PDF and CAD drawings — with full colour-coded audit trails and direct Excel export.</p>
+      <ul class="tool-feats">
+        <li><span class="feat-dot"></span>Area, perimeter, linear, and count measurement across all trades</li>
+        <li><span class="feat-dot"></span>Colour-coded markup PDFs returned with every deliverable</li>
+        <li><span class="feat-dot"></span>Multi-assembly templates for fast, consistent takeoff</li>
+        <li><span class="feat-dot"></span>Revision comparison to track drawing changes between issues</li>
+        <li><span class="feat-dot"></span>Direct export to Excel BoQ templates in your preferred format</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- BLUEBEAM -->
+  <div class="tool-panel" id="tab-bb">
+    <div class="tool-visual">
+      <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.5)">
+        <img class="tool-main-img" src="https://www.bluebeam.com/wp-content/uploads/2021/03/bluebeam-revu-screenshot.jpg" alt="Bluebeam Revu markup" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1A2940">
+        <div class="tool-vid-overlay" onclick="openModal('https://www.youtube.com/embed/wy3K0t_yJHU','Bluebeam Revu Takeoff Demo')">
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <span class="screen-badge">▶ Watch Bluebeam Demo</span>
+      </div>
+      <div class="tool-thumb-row">
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/wy3K0t_yJHU','Bluebeam Quantity Takeoff')">
+          <img src="https://img.youtube.com/vi/wy3K0t_yJHU/mqdefault.jpg" alt="Bluebeam takeoff">
+          <div class="thumb-label">▶ Quantity Takeoff</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/8f6LHXwlYBY','Bluebeam PDF Markup')">
+          <img src="https://img.youtube.com/vi/8f6LHXwlYBY/mqdefault.jpg" alt="Bluebeam markup">
+          <div class="thumb-label">▶ PDF Markup</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/yXFGV0fYNJo','Bluebeam Studio Session')">
+          <img src="https://img.youtube.com/vi/yXFGV0fYNJo/mqdefault.jpg" alt="Bluebeam studio">
+          <div class="thumb-label">▶ Studio Collab</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/J8z-3yxnbTY','Bluebeam Measurements')">
+          <img src="https://img.youtube.com/vi/J8z-3yxnbTY/mqdefault.jpg" alt="Bluebeam measurements">
+          <div class="thumb-label">▶ Measurements</div>
+        </div>
+      </div>
+    </div>
+    <div class="tool-info">
+      <div class="tool-brand bb">Bluebeam</div>
+      <div class="tool-badge-row">
+        <span class="tbadge">PDF Workflow</span>
+        <span class="tbadge">Markup & Measure</span>
+        <span class="tbadge">Collaboration</span>
+      </div>
+      <p class="tool-desc">Bluebeam Revu powers our document management and precise PDF measurement workflow. Every drawing we touch is marked up with accurate quantity extractions and returned as a permanent audit trail.</p>
+      <ul class="tool-feats">
+        <li><span class="feat-dot"></span>Precision measurement tools for areas, lengths, and volumes</li>
+        <li><span class="feat-dot"></span>Annotation and markup for RFI, scope clarification, and QA</li>
+        <li><span class="feat-dot"></span>Bluebeam Studio for real-time multi-user collaboration</li>
+        <li><span class="feat-dot"></span>Custom toolsets for each trade — MEP, structural, finishes</li>
+        <li><span class="feat-dot"></span>Document management and version control across drawing sets</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- EXCEL -->
+  <div class="tool-panel" id="tab-xl">
+    <div class="tool-visual">
+      <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 24px 60px rgba(0,0,0,0.5)">
+        <img class="tool-main-img" src="https://www.myconstructionestimating.com/wp-content/uploads/2020/08/construction-cost-estimate-spreadsheet-sample.jpg" alt="Excel quantity takeoff spreadsheet" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#142033">
+        <div class="tool-vid-overlay" onclick="openModal('https://www.youtube.com/embed/bBqQX_5lop4','Excel Construction Estimating')">
+          <div class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        </div>
+        <span class="screen-badge">▶ Watch Excel Estimating</span>
+      </div>
+      <div class="tool-thumb-row">
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/bBqQX_5lop4','Excel Construction Estimating')">
+          <img src="https://img.youtube.com/vi/bBqQX_5lop4/mqdefault.jpg" alt="Excel estimating">
+          <div class="thumb-label">▶ Cost Build-Up</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/2k53mWBCMjA','Excel BoQ Template')">
+          <img src="https://img.youtube.com/vi/2k53mWBCMjA/mqdefault.jpg" alt="Excel BoQ">
+          <div class="thumb-label">▶ BoQ Template</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/xPfHsWy0rT4','Excel Pivot Reporting')">
+          <img src="https://img.youtube.com/vi/xPfHsWy0rT4/mqdefault.jpg" alt="Excel pivot">
+          <div class="thumb-label">▶ Pivot Reports</div>
+        </div>
+        <div class="thumb" onclick="openModal('https://www.youtube.com/embed/NI-GmNpB7E0','Excel Budget Dashboard')">
+          <img src="https://img.youtube.com/vi/NI-GmNpB7E0/mqdefault.jpg" alt="Excel dashboard">
+          <div class="thumb-label">▶ Budget Dashboard</div>
+        </div>
+      </div>
+    </div>
+    <div class="tool-info">
+      <div class="tool-brand xl">Microsoft Excel</div>
+      <div class="tool-badge-row">
+        <span class="tbadge">Cost Modeling</span>
+        <span class="tbadge">BoQ Output</span>
+        <span class="tbadge">Reporting</span>
+      </div>
+      <p class="tool-desc">Our custom-built Excel workbooks are the engine behind every cost estimate — dynamic, formula-driven, and formatted to the exact standard your procurement or finance team expects.</p>
+      <ul class="tool-feats">
+        <li><span class="feat-dot"></span>Dynamic pricing models linked to live material rate databases</li>
+        <li><span class="feat-dot"></span>NRM, POMI, and custom BoQ templates per client standard</li>
+        <li><span class="feat-dot"></span>Cost-code and WBS integration for project control teams</li>
+        <li><span class="feat-dot"></span>Automated bid summary, exclusions, and assumption sheets</li>
+        <li><span class="feat-dot"></span>Pivot-table dashboards for trade-by-trade cost analysis</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO SECTION -->
+<section class="video-sec" id="videos">
+  <div class="sec-tag">Watch Us Work</div>
+  <h2 class="sec-h">Takeoff in Action</h2>
+  <p class="sec-lead">Real walkthroughs of quantity takeoff and estimation workflows — the same methods we apply on every project.</p>
+  <div class="video-grid">
+    <div class="vid-card" onclick="openModal('https://www.youtube.com/embed/9CRQOlE0s8E','Full PlanSwift Quantity Takeoff Walkthrough')">
+      <div class="vid-thumb">
+        <img src="https://img.youtube.com/vi/9CRQOlE0s8E/maxresdefault.jpg" alt="PlanSwift walkthrough" onerror="this.src='https://img.youtube.com/vi/9CRQOlE0s8E/mqdefault.jpg'">
+        <div class="vid-play-sm"><div class="play-sm"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        <div class="vid-tag">PlanSwift</div>
+      </div>
+      <div class="vid-body">
+        <div class="vid-tool">Quantity Takeoff</div>
+        <h4>Full PlanSwift Takeoff Walkthrough</h4>
+        <p>Watch a complete on-screen quantity takeoff from PDF drawings — concrete, masonry, and finishes in one session.</p>
+      </div>
+    </div>
+    <div class="vid-card" onclick="openModal('https://www.youtube.com/embed/wy3K0t_yJHU','Bluebeam Takeoff Process')">
+      <div class="vid-thumb">
+        <img src="https://img.youtube.com/vi/wy3K0t_yJHU/maxresdefault.jpg" alt="Bluebeam takeoff" onerror="this.src='https://img.youtube.com/vi/wy3K0t_yJHU/mqdefault.jpg'">
+        <div class="vid-play-sm"><div class="play-sm"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        <div class="vid-tag">Bluebeam</div>
+      </div>
+      <div class="vid-body">
+        <div class="vid-tool">PDF Markup & Measure</div>
+        <h4>Bluebeam Takeoff Process</h4>
+        <p>See how we use Bluebeam's precision measurement tools to extract quantities and mark up structural drawings.</p>
+      </div>
+    </div>
+    <div class="vid-card" onclick="openModal('https://www.youtube.com/embed/bBqQX_5lop4','Excel Estimation & BoQ Build')">
+      <div class="vid-thumb">
+        <img src="https://img.youtube.com/vi/bBqQX_5lop4/maxresdefault.jpg" alt="Excel BoQ" onerror="this.src='https://img.youtube.com/vi/bBqQX_5lop4/mqdefault.jpg'">
+        <div class="vid-play-sm"><div class="play-sm"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        <div class="vid-tag">Excel</div>
+      </div>
+      <div class="vid-body">
+        <div class="vid-tool">Cost Estimation</div>
+        <h4>Excel Estimation & BoQ Build</h4>
+        <p>A real cost model build-up — quantities in, prices applied, BoQ formatted and ready for tender submission.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-sec sec" id="services">
+  <div class="sec-tag">What We Deliver</div>
+  <h2 class="sec-h">Full-Scope<br>Estimation Services</h2>
+  <p class="sec-lead">Every service built around your deadline, your format, and your project type.</p>
+  <div class="svc-grid fade-up">
+    <div class="svc-card">
+      <div class="svc-num">01</div>
+      <div class="svc-icon-wrap">📐</div>
+      <h3>Quantity Takeoff</h3>
+      <p>Precise material quantities from PDF and CAD drawings — concrete, steel, masonry, MEP, finishes, and all trades, measured to the last unit.</p>
+      <div class="svc-tools-row"><span class="stag">PlanSwift</span><span class="stag">Bluebeam</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">02</div>
+      <div class="svc-icon-wrap">💰</div>
+      <h3>Cost Estimation</h3>
+      <p>Detailed cost models built on live Saudi market rates, local labour costs, and NEOM/ARAMCO benchmarks — structured for bid and budget.</p>
+      <div class="svc-tools-row"><span class="stag">Excel</span><span class="stag">PlanSwift</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">03</div>
+      <div class="svc-icon-wrap">📋</div>
+      <h3>Bill of Quantities</h3>
+      <p>NRM, POMI, and custom BoQ formats prepared to international and Saudi SBC standards — ready to issue to subcontractors and suppliers.</p>
+      <div class="svc-tools-row"><span class="stag">Excel</span><span class="stag">Bluebeam</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">04</div>
+      <div class="svc-icon-wrap">🏗️</div>
+      <h3>Bid Preparation</h3>
+      <p>End-to-end tender support — subcontractor packages, scope letters, clarification logs, and final submission formatting.</p>
+      <div class="svc-tools-row"><span class="stag">Excel</span><span class="stag">Bluebeam</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">05</div>
+      <div class="svc-icon-wrap">📊</div>
+      <h3>Value Engineering</h3>
+      <p>Alternative material analysis and scope-reduction studies that protect your margin without compromising specification compliance.</p>
+      <div class="svc-tools-row"><span class="stag">Excel</span><span class="stag">PlanSwift</span></div>
+    </div>
+    <div class="svc-card">
+      <div class="svc-num">06</div>
+      <div class="svc-icon-wrap">🔍</div>
+      <h3>Estimate Auditing</h3>
+      <p>Independent review and validation of existing estimates — catch errors before they become claims or cost overruns on live projects.</p>
+      <div class="svc-tools-row"><span class="stag">Bluebeam</span><span class="stag">Excel</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-sec sec" id="process">
+  <div class="sec-tag">How We Work</div>
+  <h2 class="sec-h">From Drawings<br>to Deliverable</h2>
+  <p class="sec-lead">A rigorous four-step method that eliminates omissions, reduces errors, and meets your deadline every single time.</p>
+  <div class="process-grid fade-up">
+    <div class="proc-step">
+      <div class="proc-num"><span>1</span></div>
+      <h3>Drawing Review</h3>
+      <p>We receive your drawings and conduct a full set check — verifying revisions, identifying gaps, and confirming scope before any measuring begins.</p>
+      <img class="proc-img" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80" alt="Engineer reviewing construction drawings" onerror="this.style.display='none'">
+    </div>
+    <div class="proc-step">
+      <div class="proc-num"><span>2</span></div>
+      <h3>Quantity Takeoff</h3>
+      <p>Every trade measured systematically using PlanSwift and Bluebeam, with colour-coded markup PDFs provided as a permanent audit trail.</p>
+      <img class="proc-img" src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=400&q=80" alt="Quantity takeoff on screen" onerror="this.style.display='none'">
+    </div>
+    <div class="proc-step">
+      <div class="proc-num"><span>3</span></div>
+      <h3>Pricing & Build-Up</h3>
+      <p>Quantities transferred to our Excel cost models and priced against current market rates, subcontractor quotes, and your target margin.</p>
+      <img class="proc-img" src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&q=80" alt="Cost estimation Excel" onerror="this.style.display='none'">
+    </div>
+    <div class="proc-step">
+      <div class="proc-num"><span>4</span></div>
+      <h3>QA & Delivery</h3>
+      <p>Independent internal check, then delivery of the complete package — BoQ, marked-up drawings, and bid summary report.</p>
+      <img class="proc-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Professional delivery" onerror="this.style.display='none'">
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery-sec" id="gallery">
+  <div class="gallery-head">
+    <div>
+      <div class="sec-tag">Our Work</div>
+      <h2 class="sec-h" style="margin-bottom:0">Project Gallery</h2>
+    </div>
+    <a href="#contact" class="btn-outline">Start Your Project →</a>
+  </div>
+  <div class="gallery-grid fade-up">
+    <div class="gal-item">
+      <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80" alt="Saudi Arabia high-rise construction" onerror="this.style.background='#1A2940'">
+      <div class="gal-overlay"><span class="gal-label">High-Rise · Riyadh</span></div>
+    </div>
+    <div class="gal-item">
+      <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=400&q=80" alt="Construction blueprint takeoff" onerror="this.style.background='#1A2940'">
+      <div class="gal-overlay"><span class="gal-label">Takeoff · Structural</span></div>
+    </div>
+    <div class="gal-item">
+      <img src="https://images.unsplash.com/photo-1590725140246-20acddc1ec6d?w=400&q=80" alt="Construction site GCC" onerror="this.style.background='#1A2940'">
+      <div class="gal-overlay"><span class="gal-label">Infrastructure · GCC</span></div>
+    </div>
+    <div class="gal-item">
+      <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=400&q=80" alt="Architectural drawings estimation" onerror="this.style.background='#1A2940'">
+      <div class="gal-overlay"><span class="gal-label">Architectural · Finishes</span></div>
+    </div>
+    <div class="gal-item">
+      <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=400&q=80" alt="MEP estimation" onerror="this.style.background='#1A2940'">
+      <div class="gal-overlay"><span class="gal-label">MEP · Services</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY + CEO -->
+<div class="why-sec" id="about">
+  <div class="why-left">
+    <div class="sec-tag">Why QuantEdge</div>
+    <h2 class="sec-h">Precision is<br>Not Optional</h2>
+    <p class="sec-lead" style="margin-bottom:32px">A missed quantity costs more than an estimator. Here's what makes our work different.</p>
+    <ul class="why-list fade-up">
+      <li class="why-item">
+        <div class="why-icon">🌍</div>
+        <div><h4>GCC Market Knowledge</h4><p>Saudi SBC, ARAMCO, NEOM, and Vision 2030 project experience — we know local rates, specs, and contractor expectations.</p></div>
+      </li>
+      <li class="why-item">
+        <div class="why-icon">📌</div>
+        <div><h4>Full Audit Trail</h4><p>Every quantity is traceable to the exact drawing location via our colour-coded markup PDFs — no black-box estimates.</p></div>
+      </li>
+      <li class="why-item">
+        <div class="why-icon">⚡</div>
+        <div><h4>72-Hour Turnaround</h4><p>Standard delivery in 72 hours. Rush service available. Accuracy never trades off against speed in our workflow.</p></div>
+      </li>
+      <li class="why-item">
+        <div class="why-icon">📄</div>
+        <div><h4>Client-Ready Outputs</h4><p>BoQs, summaries, and takeoff reports formatted to your standard — issued and ready to use without re-work.</p></div>
+      </li>
+    </ul>
+  </div>
+  <div class="why-right">
+    <div class="sec-tag">Leadership</div>
+    <div class="ceo-block fade-up">
+      <div class="ceo-top">
+        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=800&q=80" alt="QuantEdge office" onerror="this.style.display='none'">
+        <div class="ceo-top-overlay">
+          <div class="ceo-avatar-big">SK</div>
+          <div class="ceo-name-block">
+            <div class="ceo-name">Shahzad Khan</div>
+            <span class="ceo-title">Chief Executive Officer</span>
+          </div>
+        </div>
+      </div>
+      <div class="ceo-body">
+        <p class="ceo-quote-text">"Every project starts with a number. If that number is wrong, everything built on top of it is wrong. QuantEdge exists to make sure your number is right — before a single brick is laid."</p>
+        <p style="font-size:13px;color:var(--fog)">With over a decade of experience in quantity surveying and cost management across Saudi Arabia and the GCC, Shahzad Khan founded QuantEdge on the principle that precision estimating is the foundation of every profitable project.</p>
+      </div>
+    </div>
+    <div class="coverage-box">
+      <div class="cov-title">Coverage Area</div>
+      <div class="cov-item"><span>🇸🇦</span> Saudi Arabia — Riyadh, Jeddah, Dammam, NEOM</div>
+      <div class="cov-item"><span>🇦🇪</span> United Arab Emirates</div>
+      <div class="cov-item"><span>🇶🇦</span> Qatar · 🇰🇼 Kuwait · 🇧🇭 Bahrain</div>
+      <div class="cov-item"><span>🌐</span> Remote estimating available globally</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section class="contact-sec sec" id="contact">
+  <div class="sec-tag">Get in Touch</div>
+  <h2 class="sec-h">Start Your<br>Estimate Today</h2>
+  <p class="sec-lead">Send us your drawings — we confirm scope, turnaround, and pricing within 24 hours.</p>
+  <div class="contact-grid">
+    <div>
+      <img class="contact-hero-img" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=600&q=80" alt="Estimator working on construction drawings" onerror="this.style.display='none'">
+      <div class="contact-detail">
+        <div class="c-icon">📞</div>
+        <div>
+          <div class="c-label">Phone / WhatsApp</div>
+          <div class="c-val">+92 333 948 9574</div>
+          <div class="c-sub">Available 9 AM – 10 PM (AST)</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="c-icon">📍</div>
+        <div>
+          <div class="c-label">Location</div>
+          <div class="c-val">Saudi Arabia</div>
+          <div class="c-sub">Serving KSA, UAE, Qatar & GCC</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="c-icon">⏱️</div>
+        <div>
+          <div class="c-label">Response Time</div>
+          <div class="c-val">Within 24 Hours</div>
+          <div class="c-sub">Rush quotes available on request</div>
+        </div>
+      </div>
+      <div class="contact-detail">
+        <div class="c-icon">🌐</div>
+        <div>
+          <div class="c-label">Languages</div>
+          <div class="c-val">English · Arabic · Urdu</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-box fade-up">
+      <h3>Request a Quote</h3>
+      <p>Tell us about your project and we'll get back to you with turnaround and pricing.</p>
+      <div class="frow">
+        <div class="fg"><label>Your Name</label><input type="text" placeholder="Full name"></div>
+        <div class="fg"><label>Company</label><input type="text" placeholder="Company name"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Email</label><input type="email" placeholder="you@company.com"></div>
+        <div class="fg"><label>Phone / WhatsApp</label><input type="tel" placeholder="+966 ..."></div>
+      </div>
+      <div class="fg"><label>Service Required</label>
+        <select>
+          <option value="">Select a service...</option>
+          <option>Quantity Takeoff</option>
+          <option>Full Cost Estimation</option>
+          <option>Bill of Quantities (BoQ)</option>
+          <option>Bid Preparation</option>
+          <option>Value Engineering</option>
+          <option>Estimate Auditing</option>
+        </select>
+      </div>
+      <div class="fg"><label>Project Description</label>
+        <textarea rows="5" placeholder="Project type, size, location, drawing format, and your submission deadline..."></textarea>
+      </div>
+      <button class="fsub" onclick="alert('Thank you! We will contact you within 24 hours. WhatsApp: +923339489574')">Send Enquiry ↗</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft">
+    <div class="ft-brand">
+      <a href="#" class="nav-logo" style="text-decoration:none">
+        <div class="logo-hex"><span>QE</span></div>
+        <div class="logo-words">
+          <div class="logo-name">QuantEdge</div>
+          <span class="logo-tag">Estimating</span>
+        </div>
+      </a>
+      <p>Precision quantity takeoff and cost estimation for construction projects across Saudi Arabia and the GCC region.</p>
+    </div>
+    <div class="ft-links">
+      <div class="ft-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a href="#services">Quantity Takeoff</a></li>
+          <li><a href="#services">Cost Estimation</a></li>
+          <li><a href="#services">Bill of Quantities</a></li>
+          <li><a href="#services">Bid Preparation</a></li>
+          <li><a href="#services">Value Engineering</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Tools</h4>
+        <ul>
+          <li><a href="#tools">PlanSwift</a></li>
+          <li><a href="#tools">Bluebeam Revu</a></li>
+          <li><a href="#tools">Microsoft Excel</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About Shahzad</a></li>
+          <li><a href="#process">Our Process</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="tel:+923339489574">+92 333 948 9574</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="fb">
+    <p>© 2024 QuantEdge Estimating · Saudi Arabia · All rights reserved · CEO: Shahzad Khan</p>
+    <div class="ft-tools">
+      <span class="ft-tool-badge">PlanSwift</span>
+      <span class="ft-tool-badge">Bluebeam</span>
+      <span class="ft-tool-badge">Excel</span>
+    </div>
+  </div>
+</footer>
+
+<!-- VIDEO MODAL -->
+<div class="modal" id="videoModal" onclick="closeModal(event)">
+  <div class="modal-inner">
+    <div class="modal-head">
+      <h4 id="modalTitle">Video</h4>
+      <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div class="modal-vid">
+      <iframe id="modalIframe" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+// TABS
+function switchTab(id, btn) {
+  document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// MODAL
+function openModal(url, title) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalIframe').src = url + '?autoplay=1&rel=0';
+  document.getElementById('videoModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModalBtn() {
+  document.getElementById('videoModal').classList.remove('open');
+  document.getElementById('modalIframe').src = '';
+  document.body.style.overflow = '';
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('videoModal')) closeModalBtn();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalBtn(); });
+
+// SCROLL FADE
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(el => { if (el.isIntersecting) el.target.classList.add('vis'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+
+// NAV BG
+window.addEventListener('scroll', () => {
+  document.querySelector('nav').style.background =
+    window.scrollY > 60 ? 'rgba(8,12,20,0.97)' : 'rgba(8,12,20,0.88)';
+});
+</script>
+</body>
+</html>
